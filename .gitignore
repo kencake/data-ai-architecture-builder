@@ -1,0 +1,14 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# Scratch / debug files (root-level only)
+/test-*.mjs
+/test-*.js
+/inspect-*.mjs
+/verify-*.mjs
+/check-*.mjs
+/final-report.mjs
+/*.png
+/.github/

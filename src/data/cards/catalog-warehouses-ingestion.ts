@@ -1,0 +1,150 @@
+import { CardSeed } from './seed';
+
+/**
+ * Catalog batch 1 — analytical warehouses/query engines and ingestion tools.
+ * Seed-depth cards (see seed.ts): educational core is exact; positioning notes
+ * from the internal Compete View are tagged DATABRICKS_INTERNAL (§59).
+ */
+export const warehousesIngestionSeeds: CardSeed[] = [
+  // --- Analytical query / warehousing ---
+  {
+    id: 'snowflake.gen2',
+    name: 'Snowflake Warehouses (Gen1/Gen2)',
+    vendor: 'snowflake', family: 'COMMERCIAL', category: 'query-warehouse', concept: 'olap',
+    purpose: 'Cloud data warehouse compute',
+    note: 'Virtual warehouses run analytical SQL over managed storage, with compute separated from storage.',
+    cons: [
+      'Proprietary format and closed engine → data lock-in; opening to Iceberg is second-class vs its native format.',
+      'Two catalogs / governance split when mixing native and Iceberg tables.',
+      'Not built for AI/ML: no first-class notebooks, weak Python, no native model training — data gets copied out.',
+      'Per-second credit billing with a minimum; idle warehouses and over-provisioned sizes get expensive fast.',
+      'Serverless/auto-suspend still bills warm pools; concurrency scaling adds cost multipliers.',
+    ],
+    alternatives: ['dbx.dbsql', 'gcp.bigquery', 'aws.redshift'],
+    freshness: 'minutes', cloud: ['aws', 'azure', 'gcp'],
+    misconception: {
+      claim: 'A SQL warehouse must own the raw bytes.',
+      why_false: 'A lakehouse can keep bytes in open formats on object storage and query them in place.',
+    },
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+  {
+    id: 'fabric.warehouse',
+    name: 'Fabric Data Warehouse',
+    vendor: 'azure', family: 'CLOUD_SERVICE', category: 'query-warehouse', concept: 'olap',
+    purpose: 'Warehouse in Microsoft Fabric',
+    note: 'The T-SQL analytical warehouse inside Microsoft Fabric, over OneLake storage.',
+    cons: [
+      'Capacity-based (SKU) pricing: pause the capacity and the warehouse stops — you cannot keep querying.',
+      'Immature: frequent changes, features GA long after preview; storage and compute billing coupled to shared capacity.',
+      'Throttling under load — one heavy job can starve the CEO dashboard; smoothing/overage bills pile up.',
+      'Weak CI/CD, APIs and Git integration vs a code-first platform.',
+      'No native AI/ML in the warehouse engine — separate services stitched together.',
+    ],
+    alternatives: ['dbx.dbsql', 'snowflake.gen2', 'gcp.bigquery'],
+    freshness: 'minutes', cloud: ['azure'],
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+
+  // --- Ingestion / movement ---
+  {
+    id: 'snowflake.connectors',
+    name: 'Snowflake Native Connectors',
+    vendor: 'snowflake', family: 'COMMERCIAL', category: 'ingestion', concept: 'ingestion-cdc',
+    purpose: 'Native ingestion connectors',
+    note: 'First-party connectors that load data from selected sources into Snowflake.',
+    cons: [
+      'Limited connector catalog vs Fivetran; gaps for long-tail SaaS sources.',
+      'Lands data only into Snowflake — no open lakehouse destination; reinforces lock-in.',
+      'No built-in orchestration or transformation; you still bolt on dbt/other tools.',
+    ],
+    alternatives: ['commercial.fivetran', 'dbx.lakeflow-connect'],
+    freshness: 'hourly', cloud: ['aws', 'azure', 'gcp'],
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+  {
+    id: 'snowflake.openflow',
+    name: 'Snowflake OpenFlow',
+    vendor: 'snowflake', family: 'COMMERCIAL', category: 'ingestion', concept: 'ingestion-cdc',
+    purpose: 'Data ingestion pipelines',
+    note: 'Snowflake\'s data-integration/ingestion offering for moving data into the platform.',
+    cons: [
+      'New and maturing — Apache NiFi-based; operational depth and connector breadth still proving out.',
+      'Runs on Snowflake compute/credits, adding cost; primarily feeds Snowflake.',
+      'Another tool to learn and govern separately rather than unified ingestion + pipelines.',
+    ],
+    alternatives: ['commercial.fivetran', 'dbx.lakeflow-connect'],
+    freshness: 'hourly', cloud: ['aws', 'azure', 'gcp'],
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+  {
+    id: 'azure.adf',
+    name: 'Azure Data Factory',
+    vendor: 'azure', family: 'CLOUD_SERVICE', category: 'ingestion', concept: 'ingestion-cdc',
+    secondary: ['orchestration'],
+    purpose: 'Ingestion & data pipelines',
+    note: 'Azure\'s data-integration service: connectors plus pipeline orchestration for moving and transforming data.',
+    cons: [
+      'CDC only on a subset of connectors; often first-load-only or limited incremental.',
+      'Governance is separate from the data platform — no unified lineage into the lakehouse.',
+      'Usage-based pricing per activity/pipeline run gets complex and costly at scale.',
+      'Visual pipelines are hard to version, test and diff vs code-first pipelines.',
+    ],
+    caps: { orchestrates: 'yes' },
+    alternatives: ['commercial.fivetran', 'dbx.lakeflow-connect', 'aws.glue-etl'],
+    freshness: 'hourly', cloud: ['azure'],
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+  {
+    id: 'fabric.mirroring',
+    name: 'Fabric Mirroring + Data Factory',
+    vendor: 'azure', family: 'CLOUD_SERVICE', category: 'ingestion', concept: 'ingestion-cdc',
+    purpose: 'Mirror sources into OneLake',
+    note: 'Continuously mirrors source databases into Fabric OneLake, paired with Data Factory pipelines.',
+    cons: [
+      'Mirroring limited to a handful of sources; everything else falls back to Data Factory.',
+      'Two tools to configure and monitor for one ingestion story; no unified lineage.',
+      'Tied to Fabric capacity — throttling and capacity pauses affect freshness.',
+      'CDC coverage and transformation depth trail purpose-built ingestion.',
+    ],
+    alternatives: ['commercial.fivetran', 'aws.dms'],
+    freshness: 'near-real-time', cloud: ['azure'],
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+  {
+    id: 'aws.glue-etl',
+    name: 'AWS Glue ETL',
+    vendor: 'aws', family: 'CLOUD_SERVICE', category: 'ingestion', concept: 'ingestion-cdc',
+    secondary: ['transformation', 'processing'],
+    purpose: 'Serverless ETL on AWS',
+    note: 'Serverless Spark-based ETL that ingests and transforms data across AWS sources.',
+    cons: [
+      'Fragmented tooling: Glue jobs + crawlers + catalog + Studio, each configured and billed separately.',
+      'CDC/incremental needs custom bookmarks and code — not managed out of the box.',
+      'Runs a slower vintage of Spark without Photon-class acceleration → higher cost per job.',
+      'Governance via Glue Catalog/Lake Formation is AWS-only and separate from the compute.',
+    ],
+    caps: { transforms: 'yes', processes: 'yes' },
+    alternatives: ['commercial.fivetran', 'oss.spark'],
+    freshness: 'hourly', cloud: ['aws'],
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+  {
+    id: 'commercial.matillion',
+    name: 'Matillion / Informatica / Talend / Coalesce',
+    vendor: 'other', family: 'COMMERCIAL', category: 'ingestion', concept: 'ingestion-cdc',
+    secondary: ['transformation'],
+    purpose: 'ETL/ELT tooling',
+    note: 'Independent data-integration and transformation tools used to build ingestion + ELT pipelines.',
+    cons: [
+      'Yet another licensed tool + vendor to manage on top of storage and compute.',
+      'Governance/lineage live in the tool, disconnected from the data platform.',
+      'Per-connector or per-row pricing stacks on top of your warehouse/lake bill.',
+      'Legacy options (Informatica/Talend) carry heavy, on-prem-era operational overhead.',
+    ],
+    caps: { transforms: 'sometimes' },
+    alternatives: ['commercial.fivetran', 'oss.dbt'],
+    freshness: 'hourly',
+    sourceType: 'DATABRICKS_INTERNAL',
+  },
+];

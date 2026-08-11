@@ -1,0 +1,130 @@
+/*
+ * Design tokens (§38–§43, §52). Clean, minimal, spacious SaaS style — neutral UI
+ * with restrained colour used to communicate CATEGORY and STATUS (§39). Muted,
+ * non-saturated category tints. Light-first, with a dark variant.
+ *
+ * Theme handling (per artifact/theming guidance): the full light palette is
+ * defined on bare :root; the dark palette is redefined under both the system
+ * media query (guarded so an explicit light choice wins) and the explicit
+ * [data-theme='dark'] selector.
+ */
+
+:root {
+  /* neutral surfaces */
+  --bg: #ffffff;
+  --surface: #fbfbfd;
+  --surface-2: #f4f4f7;
+  --border: #e6e6ec;
+  --border-strong: #d3d3dc;
+  --text: #1c1c22;
+  --text-2: #55555f;
+  --text-3: #8a8a95;
+  --accent: #4c5bd4;
+  --accent-weak: #eef0fb;
+
+  /* status */
+  --good: #1f9d63;
+  --good-weak: #e7f6ee;
+  --warn: #c07f16;
+  --warn-weak: #fbf1de;
+  --error: #cf3b4b;
+  --error-weak: #fbe9eb;
+
+  /* radii, shadow, spacing */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --shadow-1: 0 1px 2px rgba(20, 20, 30, 0.04), 0 1px 1px rgba(20, 20, 30, 0.03);
+  --shadow-2: 0 6px 20px rgba(20, 20, 30, 0.08);
+  --space: 8px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+
+  /* category tints — subtle (§39). Each has a text colour and a soft fill. */
+  --cat-source: #5b7fb0;         --cat-source-bg: #eef3fa;
+  --cat-ingestion: #2f9c93;      --cat-ingestion-bg: #e6f5f3;
+  --cat-stream: #7a5cc0;         --cat-stream-bg: #f0ebf9;
+  --cat-storage: #3f9d5f;        --cat-storage-bg: #e8f5ec;
+  --cat-file-format: #5a86a8;    --cat-file-format-bg: #eef4f8;
+  --cat-table-format: #5964c4;   --cat-table-format-bg: #ecedfa;
+  --cat-processing: #c47a2f;     --cat-processing-bg: #f9f0e4;
+  --cat-transformation: #b8862a; --cat-transformation-bg: #f8f2e2;
+  --cat-orchestration: #6f6fb0;  --cat-orchestration-bg: #eeeef8;
+  --cat-query: #3f74c0;          --cat-query-bg: #eaf1fb;
+  --cat-operational-db: #2f9bb0; --cat-operational-db-bg: #e6f4f7;
+  --cat-governance: #5b57c0;     --cat-governance-bg: #ececfa;
+  --cat-identity: #9a5aa8;       --cat-identity-bg: #f5ecf7;
+  --cat-bi: #3f74c0;             --cat-bi-bg: #eaf1fb;
+  --cat-ml: #b0578f;             --cat-ml-bg: #f8ecf3;
+  --cat-genai: #8b5cc4;          --cat-genai-bg: #f2ecf9;
+  --cat-vector: #7a5cc0;         --cat-vector-bg: #f0ebf9;
+  --cat-agents: #6d5cc4;         --cat-agents-bg: #eeecfa;
+  --cat-application: #5b7fb0;    --cat-application-bg: #eef3fa;
+  --cat-observability: #b0578f;  --cat-observability-bg: #f8ecf3;
+}
+
+/* Dark palette — system preference (unless an explicit light theme is set). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #16161a;
+    --surface: #1c1c22;
+    --surface-2: #24242c;
+    --border: #2c2c35;
+    --border-strong: #3a3a45;
+    --text: #ececf1;
+    --text-2: #b3b3bd;
+    --text-3: #7f7f8a;
+    --accent: #8b95ec;
+    --accent-weak: #232544;
+    --good: #4fce8c;
+    --good-weak: #16281f;
+    --warn: #e2b25a;
+    --warn-weak: #2a2314;
+    --error: #ef6b78;
+    --error-weak: #2c1619;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+    --cat-source-bg: #202836;
+    --cat-ingestion-bg: #16302c;
+    --cat-stream-bg: #241d38;
+    --cat-storage-bg: #17301f;
+    --cat-file-format-bg: #1c2833;
+    --cat-table-format-bg: #1f2140;
+    --cat-processing-bg: #33260f;
+    --cat-transformation-bg: #302810;
+    --cat-orchestration-bg: #22223a;
+    --cat-query-bg: #172439;
+    --cat-operational-db-bg: #143038;
+    --cat-governance-bg: #1e1d40;
+    --cat-identity-bg: #2c1a30;
+    --cat-bi-bg: #172439;
+    --cat-ml-bg: #2f1626;
+    --cat-genai-bg: #251a38;
+    --cat-vector-bg: #241d38;
+    --cat-agents-bg: #201d3c;
+    --cat-application-bg: #202836;
+    --cat-observability-bg: #2f1626;
+  }
+}
+
+/* Dark palette — explicit user choice. */
+:root[data-theme='dark'] {
+  --bg: #16161a;
+  --surface: #1c1c22;
+  --surface-2: #24242c;
+  --border: #2c2c35;
+  --border-strong: #3a3a45;
+  --text: #ececf1;
+  --text-2: #b3b3bd;
+  --text-3: #7f7f8a;
+  --accent: #8b95ec;
+  --accent-weak: #232544;
+  --good: #4fce8c;
+  --good-weak: #16281f;
+  --warn: #e2b25a;
+  --warn-weak: #2a2314;
+  --error: #ef6b78;
+  --error-weak: #2c1619;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
