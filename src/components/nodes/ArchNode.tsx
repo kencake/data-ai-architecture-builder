@@ -17,6 +17,8 @@ export interface ArchNodeData {
   dimmed: boolean;
   explain: boolean;
   overlayCaption?: string;
+  /** true when this node is the current Follow-Data step (adds a glow + pulse) */
+  current?: boolean;
   [key: string]: unknown;
 }
 
@@ -31,6 +33,7 @@ export function ArchNode({ id, data, selected }: NodeProps) {
   if (selected) cls.push('selected');
   if (d.dimmed) cls.push('dimmed');
   if (d.explain) cls.push('explain');
+  if (d.current) cls.push('current');
 
   return (
     <div

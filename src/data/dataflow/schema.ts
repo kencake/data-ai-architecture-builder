@@ -25,6 +25,39 @@ export type Representation =
   | 'prompt-context'
   | 'answer';
 
+/**
+ * Where the batch sits in the medallion refinement lifecycle. `source` is the
+ * operational system of record; bronze/silver/gold are the classic medallion
+ * layers (raw → cleaned → aggregated); `serving` is a query result-set; and
+ * `consumption` is the final rendered insight. This lets Follow-Data show the
+ * SAME set of rows getting progressively refined, not just a single record hop.
+ */
+export type MedallionLayer =
+  | 'source'
+  | 'bronze'
+  | 'silver'
+  | 'gold'
+  | 'serving'
+  | 'consumption';
+
+/**
+ * A tiny sample table shown at a step so the learner can SEE the data as it
+ * exists right now — and how it changed from the previous step. Rows are a
+ * handful of illustrative records; `highlightCols` marks columns that just
+ * changed (added, cleaned, typed, aggregated) so the transformation is visible.
+ */
+export interface DataSample {
+  layer: MedallionLayer;
+  /** short caption describing this representation, e.g. "Raw landed — exact copy" */
+  caption: string;
+  columns: string[];
+  rows: (string | number | null)[][];
+  /** indices of columns that changed vs. the previous step (for emphasis) */
+  highlightCols?: number[];
+  /** optional note under the table, e.g. "1 duplicate dropped, 1 null repaired" */
+  note?: string;
+}
+
 export interface DataFlowStep {
   /** card id this step happens at (must be a node placed on the canvas) */
   card: string;
@@ -41,6 +74,8 @@ export interface DataFlowStep {
   freshness: FreshnessBand;
   /** what the NEXT component will do (empty on final step) */
   nextComponentDoes: string;
+  /** the sample data as it exists at this step (drives the visual data preview) */
+  data?: DataSample;
 }
 
 export interface SampleDataObject {

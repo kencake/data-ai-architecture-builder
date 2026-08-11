@@ -34,19 +34,25 @@ function useFlowElements() {
   const activeOverlay = (Object.keys(overlays) as OverlayId[]).find((o) => overlays[o]);
   const overlayResult = activeOverlay ? computeOverlay(activeOverlay, graph, cards) : null;
 
-  // follow-data path (instanceIds on the highlighted path)
-  const followPathIds = useMemo(() => {
-    if (mode !== 'data-flow' || !followObjectId) return null;
+  // follow-data path (instanceIds on the highlighted path) — derived from the
+  // STEP sequence, not the path array, so multiple steps at one node (e.g. Spark
+  // producing both Silver and Gold) all highlight the same node correctly.
+  const { followPathIds, currentFollowId } = useMemo(() => {
+    if (mode !== 'data-flow' || !followObjectId) {
+      return { followPathIds: null as Set<string> | null, currentFollowId: null as string | null };
+    }
     const obj = sampleObjects[scenarioId]?.[followObjectId];
-    if (!obj) return null;
-    // map authored card ids → the instanceIds currently placed for those cards
-    const upto = obj.path.slice(0, followStep + 1);
+    if (!obj) return { followPathIds: null, currentFollowId: null };
+    const clamped = Math.min(followStep, obj.steps.length - 1);
+    const upto = obj.steps.slice(0, clamped + 1).map((s) => s.card);
     const ids = new Set<string>();
     for (const cardId of upto) {
       const n = graph.nodes.find((x) => x.cardId === cardId);
       if (n) ids.add(n.instanceId);
     }
-    return ids;
+    const currentCard = obj.steps[clamped]?.card;
+    const currentNode = graph.nodes.find((x) => x.cardId === currentCard);
+    return { followPathIds: ids, currentFollowId: currentNode?.instanceId ?? null };
   }, [mode, followObjectId, followStep, scenarioId, graph]);
 
   const nodes: Node[] = graph.nodes.map((n) => {
@@ -59,6 +65,7 @@ function useFlowElements() {
       dimmed,
       explain: mode === 'explain',
       overlayCaption: overlayResult?.highlights[n.instanceId],
+      current: currentFollowId === n.instanceId,
     };
     return {
       id: n.instanceId,
